@@ -1,0 +1,68 @@
+@PracticeTest1_HostAddress = http://localhost:5049
+
+### 1. GET all makers (should return all 4: Contoso, Fabrikam, Northwind, AdventureWorks)
+GET {{PracticeTest1_HostAddress}}/api/makers
+Accept: application/json
+
+### 2. GET with name filter — partial match (should return only Contoso)
+GET {{PracticeTest1_HostAddress}}/api/makers?name=Con
+Accept: application/json
+
+### 3. GET with name filter — exact match
+GET {{PracticeTest1_HostAddress}}/api/makers?name=Fabrikam
+Accept: application/json
+
+### 4. GET with name filter — no match (should return empty array [], NOT 404)
+GET {{PracticeTest1_HostAddress}}/api/makers?name=zzz
+Accept: application/json
+
+### 5. POST — create maker with valid products (should return 201 Created)
+POST {{PracticeTest1_HostAddress}}/api/makers
+Content-Type: application/json
+
+{
+  "name": "TestMaker",
+  "products": [
+    {
+      "name": "Test Laptop",
+      "description": "A test product",
+      "strickerPrice": 999.99,
+      "type": "Electronics"
+    },
+    {
+      "name": "Test Chair",
+      "description": "Comfy chair",
+      "strickerPrice": 250.50,
+      "type": "Furniture"
+    }
+  ]
+}
+
+### 6. POST — invalid product type (should return 404 Not Found)
+POST {{PracticeTest1_HostAddress}}/api/makers
+Content-Type: application/json
+
+{
+  "name": "BadMaker",
+  "products": [
+    {
+      "name": "Ghost Product",
+      "description": "Should fail",
+      "strickerPrice": 100.00,
+      "type": "DoesNotExist"
+    }
+  ]
+}
+
+### 7. POST — maker with no products (should return 201 Created)
+POST {{PracticeTest1_HostAddress}}/api/makers
+Content-Type: application/json
+
+{
+  "name": "EmptyMaker",
+  "products": []
+}
+
+### 8. Verify rollback — after request #6 failed, BadMaker should NOT exist
+GET {{PracticeTest1_HostAddress}}/api/makers?name=BadMaker
+Accept: application/json
